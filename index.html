@@ -1,107 +1,30 @@
-<!DOCTYPE html>
-<html lang="vi" class="dark scroll-smooth">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- ... existing code ... -->
     <title>SafeZone IoT — Hệ thống Giám sát Hiện diện Con người (ESP32)</title>
     <!-- Tải Tailwind CSS qua CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Lucide Icons qua CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Tải phông chữ Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Cấu hình Tailwind -->
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    animation: {
-                        'radar-ring': 'radarRing 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite',
-                        'glow-amber': 'glowAmber 2.2s ease-in-out infinite',
-                    },
-                    keyframes: {
-                        radarRing: {
-                            '0%': { transform: 'scale(0.85)', opacity: '0.85' },
-                            '100%': { transform: 'scale(1.65)', opacity: '0' },
-                        },
-                        glowAmber: {
-                            '0%, 100%': { boxShadow: '0 0 0 0 rgba(245, 158, 11, 0.25), 0 0 24px rgba(16, 185, 129, 0.15)' },
-                            '50%': { boxShadow: '0 0 0 6px rgba(245, 158, 11, 0.12), 0 0 42px rgba(245, 158, 11, 0.35)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-</head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-emerald-500 selection:text-white min-h-screen flex flex-col">
-
-    <!-- ==================== BANNER CẢNH BÁO HIỆN DIỆN (HIỆN KHI CÓ NGƯỜI = true) ==================== -->
-    <div id="presence-alert-banner" class="hidden bg-gradient-to-r from-amber-600 via-emerald-600 to-teal-600 text-white px-4 py-2.5 border-b border-emerald-400/40 shadow-lg">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-semibold">
-            <div class="flex items-center gap-2.5">
-                <span class="relative flex h-3 w-3 shrink-0">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-90"></span>
-                    <span class="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
-                </span>
-                <span>PHÁT HIỆN HIỆN DIỆN: Có người đang ở trong <strong>Khu vực #01</strong> (Cảm biến ESP32 trực tuyến)</span>
-            </div>
-            <button onclick="muteCurrentNotification()" class="px-3 py-1 rounded-lg bg-black/25 hover:bg-black/40 border border-white/25 text-xs font-bold transition-all">
-                Tắt âm thông báo
-            </button>
-        </div>
-    </div>
-
-    <!-- ==================== THANH TIÊU ĐỀ / HEADER ==================== -->
-    <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-wrap items-center justify-between py-3.5 gap-3">
+<!-- ... existing code ... -->
                 <!-- Logo & Tên hệ thống -->
                 <div class="flex items-center gap-3">
                     <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-amber-500 flex items-center justify-center text-slate-950 shadow-lg shadow-emerald-500/20 border border-white/20 shrink-0">
-                        <!-- Biểu tượng Radar inline SVG -->
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/>
-                            <path d="M4 6h.01"/>
-                            <path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/>
-                            <path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/>
-                            <path d="M12 18h.01"/>
-                            <path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/>
-                            <circle cx="12" cy="12" r="2"/>
-                            <path d="m13.41 10.59 5.66-5.66"/>
-                        </svg>
+                        <i data-lucide="radar" class="w-6 h-6"></i>
                     </div>
                     <div>
-                        <div class="flex items-center gap-2">
-                            <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">
-                                SafeZone <span class="text-emerald-400">IoT</span>
-                            </h1>
-                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-slate-800 text-amber-400 border border-slate-700">
-                                ESP32 PRESENCE
-                            </span>
-                        </div>
-                        <p class="text-xs text-slate-400 hidden sm:block">Hệ thống Giám sát Hiện diện Con người Thời gian thực</p>
-                    </div>
-                </div>
-
-                <!-- Nhóm điều khiển bên phải -->
-                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+<!-- ... existing code ... -->
                     <!-- Nút bật/tắt âm thanh thông báo -->
                     <button id="audio-toggle-btn" onclick="toggleAudioSystem()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 transition-all">
                         <span id="audio-icon-slot">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                            <i data-lucide="volume-2" class="w-4 h-4"></i>
                         </span>
                         <span id="audio-label" class="hidden md:inline">Âm thanh: BẬT</span>
                     </button>
 
                     <!-- Nút bật/tắt Chế độ Kiểm thử (Test Mode) -->
                     <button id="test-mode-btn" onclick="toggleTestMode()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 transition-all">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>
+                        <i data-lucide="flask-conical" class="w-4 h-4"></i>
                         <span>Chế độ Kiểm thử</span>
                     </button>
 
@@ -113,306 +36,69 @@
 
                     <!-- Đồng hồ thời gian thực -->
                     <div class="hidden lg:flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono font-semibold text-slate-300">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-400"></i>
                         <span id="live-clock">--:--:--</span>
                     </div>
                 </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- ==================== NỘI DUNG CHÍNH ==================== -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
-
-        <!-- Thanh điều khiển Chế độ Kiểm thử (chỉ hiển thị khi bật Test Mode) -->
-        <section id="test-mode-panel" class="hidden p-4 rounded-2xl bg-sky-950/60 border border-sky-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+<!-- ... existing code ... -->
             <div class="flex items-start gap-3">
                 <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0 mt-0.5">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>
+                    <i data-lucide="flask-conical" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <p class="text-sm font-bold text-white">Chế độ Kiểm thử Cục bộ đang bật</p>
-                    <p class="text-xs text-sky-200/80 mt-0.5">Tạm dừng đọc dữ liệu thật từ Firebase để bạn tự giả lập tín hiệu <code class="font-mono font-bold text-white">true</code> / <code class="font-mono font-bold text-white">false</code> ngay trên trình duyệt.</p>
-                </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
-                <button onclick="simulatePresence(true)" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition-all shadow-md">
-                    Giả lập CÓ NGƯỜI (true)
-                </button>
-                <button onclick="simulatePresence(false)" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white border border-slate-500 transition-all">
-                    Giả lập KHÔNG CÓ NGƯỜI (false)
-                </button>
-            </div>
-        </section>
-
-        <!-- ==================== 1. THẺ TRẠNG THÁI CHÍNH (KHU VỰC #01 - ESP32 LIVE) ==================== -->
-        <section aria-label="Giám sát trực tiếp Khu vực 01">
-            <div id="hero-status-card" class="rounded-3xl bg-slate-900 border-2 border-slate-800 shadow-2xl overflow-hidden transition-all duration-500">
-                <!-- Thanh trên của thẻ Hero -->
-                <div class="px-5 sm:px-6 py-4 bg-slate-950/70 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                        <span class="relative flex h-3.5 w-3.5 shrink-0">
-                            <span id="hero-ping-ring" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
-                            <span id="hero-ping-dot" class="relative inline-flex rounded-full h-3.5 w-3.5 bg-sky-500"></span>
-                        </span>
-                        <div>
-                            <h2 class="text-sm sm:text-base font-extrabold text-white tracking-tight">
-                                Khu vực #01 — Cổng &amp; Phòng Chính
-                                <span class="ml-1.5 text-[11px] font-mono font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">ESP32 LIVE</span>
-                            </h2>
-                        </div>
-                    </div>
-
-                    <!-- Bật/Tắt tự động đồng bộ & Nút Làm mới ngay -->
-                    <div class="flex flex-wrap items-center gap-2.5">
-                        <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-700 text-xs font-medium text-slate-300">
-                            <input type="checkbox" id="auto-sync-toggle" checked class="sr-only peer">
-                            <div class="relative w-8 h-4 bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-4"></div>
-                            <span>Tự động (1.5s)</span>
-                        </label>
-
+<!-- ... existing code ... -->
                         <button id="manual-refresh-btn" onclick="fetchPresenceData(true)" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-white text-slate-900 transition-all active:scale-95 shadow-sm">
-                            <svg id="refresh-spinner" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                            <i id="refresh-spinner" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                             <span>Làm mới ngay</span>
                         </button>
                     </div>
-                </div>
-
-                <!-- Nội dung chính của thẻ Hero -->
-                <div class="p-6 sm:p-8 lg:p-10">
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                        <!-- Cột Trái: Radar + Biểu tượng + Tiêu đề trạng thái -->
-                        <div class="lg:col-span-7 flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-6 sm:gap-8">
-                            <!-- Khung Radar & Biểu tượng Người -->
-                            <div class="relative w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center shrink-0">
-                                <!-- Các vòng sóng radar phát sáng (chỉ kích hoạt khi CÓ NGƯỜI) -->
-                                <span id="radar-pulse-1" class="hidden absolute inset-0 rounded-full border-2 border-amber-400/70 animate-radar-ring"></span>
-                                <span id="radar-pulse-2" class="hidden absolute inset-2 rounded-full border-2 border-emerald-400/60 animate-radar-ring" style="animation-delay: 0.7s;"></span>
-
-                                <div id="hero-icon-circle" class="relative z-10 w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-slate-800 text-slate-400 border border-slate-700 flex items-center justify-center shadow-inner transition-all duration-500">
-                                    <!-- SVG Icon sẽ được JS cập nhật theo trạng thái -->
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-14 h-14 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
-                                </div>
-
-                                <span id="hero-state-pill" class="hidden absolute -bottom-2 z-20 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider shadow-lg">
-                                    ĐANG QUÉT
-                                </span>
-                            </div>
-
+<!-- ... existing code ... -->
                             <!-- Thông điệp trạng thái -->
                             <div class="space-y-3 flex-1">
                                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-slate-800/90 text-slate-300 border border-slate-700">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                                    <span>Kênh Firebase: <strong class="text-white">/tt.json</strong></span>
+                                    <span>Kênh Firebase: <strong class="text-white">/triz.json</strong></span>
                                 </div>
 
                                 <h3 id="hero-status-title" class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight">
-                                    ĐANG ĐỒNG BỘ...
-                                </h3>
-
-                                <p id="hero-status-desc" class="text-sm sm:text-base text-slate-400 max-w-xl leading-relaxed">
-                                    Đang thiết lập kết nối với thiết bị cảm biến hiện diện ESP32 tại Khu vực #01...
-                                </p>
-
-                                <!-- Bộ đếm thời gian trạng thái nổi bật -->
-                                <div class="pt-2 inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-slate-950/90 border border-slate-800">
-                                    <span id="timer-icon-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
-                                    <span id="timer-caption" class="text-xs sm:text-sm font-medium text-slate-400">Thời gian trạng thái:</span>
-                                    <span id="occupancy-timer" class="text-lg sm:text-xl font-mono font-extrabold text-white tracking-wider">00:00:00</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Cột Phải: Telemetry & Preview JSON -->
-                        <div class="lg:col-span-5 bg-slate-950/90 p-5 sm:p-6 rounded-2xl border border-slate-800 space-y-4">
-                            <div class="flex items-center justify-between pb-2.5 border-b border-slate-800">
-                                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Thông số Kết nối</span>
-                                <span class="text-[11px] font-mono text-slate-500">ID: NODE-01</span>
-                            </div>
-
-                            <!-- Độ trễ mạng -->
-                            <div class="flex items-center justify-between text-sm">
-                                <span class="text-slate-400">Độ trễ mạng (Latency):</span>
-                                <span id="network-latency" class="font-mono font-bold text-amber-400">-- ms</span>
-                            </div>
-
-                            <!-- Giá trị JSON thô -->
-                            <div class="flex items-center justify-between gap-3 text-sm">
-                                <span class="text-slate-400 shrink-0">Dữ liệu JSON thô:</span>
-                                <code id="raw-json-badge" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-800 text-emerald-300 border border-slate-700 truncate max-w-[190px]" title="Dữ liệu nhận từ Firebase">
-                                    null
-                                </code>
-                            </div>
-
-                            <!-- Thời điểm đồng bộ cuối -->
-                            <div class="flex items-center justify-between text-sm">
-                                <span class="text-slate-400">Cập nhật gần nhất:</span>
-                                <span id="last-sync-time" class="font-mono font-semibold text-slate-200">--:--:--</span>
-                            </div>
-
+<!-- ... existing code ... -->
                             <!-- Đường dẫn database -->
                             <div class="pt-2.5 border-t border-slate-800 text-[11px] font-mono text-slate-500 break-all">
-                                Nguồn: https://esp32-6fc44-default-rtdb.firebaseio.com/tt.json
+                                Nguồn: https://esp32-557af-default-rtdb.firebaseio.com/triz.json
                             </div>
                         </div>
                     </div>
 
                     <!-- Thông báo lỗi kết nối (nếu có) -->
                     <div id="error-banner" class="hidden mt-6 p-4 rounded-2xl bg-red-950/60 border border-red-700/70 text-red-200 text-xs sm:text-sm flex items-start gap-3">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        <i data-lucide="alert-circle" class="w-5 h-5 text-red-400 shrink-0 mt-0.5"></i>
                         <div>
-                            <p class="font-bold text-white">Không thể kết nối tới Firebase Realtime Database</p>
-                            <p id="error-message" class="text-red-300 mt-0.5">Hệ thống sẽ tự động thử lại ở chu kỳ tiếp theo.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== 2. SƠ ĐỒ TỔNG QUAN CÁC KHU VỰC (#01 - #06) & NHẬT KÝ PHÁT HIỆN ==================== -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
-            <!-- Cột Trái (7 phần): Sơ đồ 6 Khu vực -->
-            <section class="lg:col-span-7 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h3 class="text-lg font-bold text-white">Tổng quan Trạng thái Khu vực</h3>
-                        <p class="text-xs text-slate-400 mt-0.5">Khu vực #01 đồng bộ trực tiếp ESP32 • Nhấn vào khu vực #02–#06 để đổi trạng thái mô phỏng</p>
-                    </div>
-                    <div class="flex items-center gap-3 text-xs font-semibold">
-                        <span class="flex items-center gap-1.5 text-amber-400">
-                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Có người (<span id="kpi-occupied-count">0</span>)
-                        </span>
-                        <span class="flex items-center gap-1.5 text-sky-400">
-                            <span class="w-2.5 h-2.5 rounded-full bg-sky-500/70"></span> Trống (<span id="kpi-empty-count">6</span>)
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Lưới 6 thẻ khu vực -->
-                <div id="zones-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                    <!-- Được render tự động bằng JavaScript -->
-                </div>
-            </section>
-
-            <!-- Cột Phải (5 phần): Nhật ký phát hiện (Activity Log) -->
-            <section class="lg:col-span-5 space-y-4">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h3 class="text-lg font-bold text-white">Nhật ký phát hiện</h3>
-                        <p class="text-xs text-slate-400 mt-0.5">Lịch sử chuyển đổi trạng thái theo thời gian thực</p>
-                    </div>
-                    <button onclick="clearActivityLog()" class="text-xs font-semibold text-slate-400 hover:text-amber-400 transition-colors">
-                        Xóa nhật ký
-                    </button>
-                </div>
-
-                <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 h-[350px] flex flex-col">
+<!-- ... existing code ... -->
                     <div id="activity-log-container" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
                         <div id="log-empty-state" class="h-full flex flex-col items-center justify-center text-center text-slate-500 p-6">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9 mb-2 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                            <i data-lucide="file-text" class="w-9 h-9 mb-2 opacity-50"></i>
                             <p class="text-sm font-medium text-slate-400">Chưa có biến động nào</p>
-                            <p class="text-xs mt-1">Nhật ký sẽ tự động ghi lại khi trạng thái hiện diện thay đổi.</p>
-                        </div>
-                    </div>
-
-                    <div class="pt-3 mt-3 border-t border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-500">
-                        <span>TỔNG SỰ KIỆN: <strong id="log-count" class="text-slate-300">0</strong></span>
-                        <span class="text-emerald-400">SẴN SÀNG GHI NHẬN</span>
-                    </div>
-                </div>
-            </section>
-        </div>
-    </main>
-
-    <!-- ==================== THÔNG BÁO TOAST ==================== -->
-    <div id="toast-box" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 max-w-sm w-[calc(100%-3rem)] bg-slate-800 text-white px-4 py-3.5 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-3">
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
-        <p id="toast-message" class="text-xs sm:text-sm font-medium">Đã cập nhật</p>
-    </div>
-
-    <!-- ==================== CHÂN TRANG ==================== -->
-    <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-        <p>&copy; 2026 <strong class="text-slate-300">SafeZone IoT</strong> — Hệ thống Giám sát Hiện diện Con người (ESP32).</p>
-        <p class="font-mono">Chu kỳ đồng bộ: 1.5 giây • Giao thức HTTPS Fetch API</p>
-    </footer>
-
-    <!-- ==================== MÃ JAVASCRIPT ĐIỀU KHIỂN ==================== -->
+<!-- ... existing code ... -->
     <script>
         // ---------- Cấu hình ----------
-        const FIREBASE_ENDPOINT = 'https://esp32-6fc44-default-rtdb.firebaseio.com/tt.json';
+        const FIREBASE_ENDPOINT = 'https://esp32-557af-default-rtdb.firebaseio.com/triz.json';
         const SYNC_INTERVAL_MS = 1500;
 
         // ---------- Biến trạng thái ----------
-        let currentOccupied = null; // null | true | false
-        let stateChangedAt = Date.now();
-        let syncTimerId = null;
-        let isRequestPending = false;
-        let isTestMode = false;
-        let totalLogEntries = 0;
-
-        // ---------- Âm thanh thông báo (Web Audio API) ----------
-        let audioCtx = null;
-        let isAudioEnabled = true;
-        let isCurrentAlarmMuted = false;
-
-        // ---------- Danh sách 6 khu vực ----------
-        const zones = [
-            { id: 'ZONE-01', code: '#01', name: 'Cổng & Phòng Chính', sensor: 'ESP32 Cảm biến Hiện diện', occupied: false, live: true },
-            { id: 'ZONE-02', code: '#02', name: 'Hành lang Tầng 1', sensor: 'Mô phỏng PIR-02', occupied: false, live: false },
-            { id: 'ZONE-03', code: '#03', name: 'Phòng Họp A', sensor: 'Mô phỏng mmWave-03', occupied: true, live: false },
-            { id: 'ZONE-04', code: '#04', name: 'Khu vực Kho', sensor: 'Mô phỏng PIR-04', occupied: false, live: false },
-            { id: 'ZONE-05', code: '#05', name: 'Sảnh Lễ tân', sensor: 'Mô phỏng mmWave-05', occupied: false, live: false },
-            { id: 'ZONE-06', code: '#06', name: 'Phòng Kỹ thuật', sensor: 'Mô phỏng PIR-06', occupied: false, live: false }
-        ];
-
-        // ---------- Biểu tượng inline SVG ----------
-        const ICON_PERSON = `<svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
-        const ICON_EMPTY = `<svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>`;
-        const ICON_VOL_ON = `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
-        const ICON_VOL_OFF = `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+<!-- ... existing code ... -->
+        // ---------- Biểu tượng Lucide ----------
+        const ICON_PERSON = `<i data-lucide="user" class="w-16 h-16"></i>`;
+        const ICON_EMPTY = `<i data-lucide="shield-check" class="w-16 h-16"></i>`;
+        const ICON_VOL_ON = `<i data-lucide="volume-2" class="w-4 h-4"></i>`;
+        const ICON_VOL_OFF = `<i data-lucide="volume-x" class="w-4 h-4"></i>`;
 
         // ---------- 1. Phát âm thanh thông báo khi phát hiện có người ----------
-        function playPresenceChime() {
-            if (!isAudioEnabled || isCurrentAlarmMuted) return;
-            try {
-                if (!audioCtx) {
-                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                    audioCtx = new AudioContextClass();
-                }
-                if (audioCtx.state === 'suspended') audioCtx.resume();
-
-                const now = audioCtx.currentTime;
-                const notes = [587.33, 880.0]; // D5 -> A5 (âm báo êm, rõ)
-                notes.forEach((freq, idx) => {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(freq, now + idx * 0.14);
-                    gain.gain.setValueAtTime(0.001, now + idx * 0.14);
-                    gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.14 + 0.03);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.35);
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start(now + idx * 0.14);
-                    osc.stop(now + idx * 0.14 + 0.36);
-                });
-            } catch (err) {
-                console.warn('Trình duyệt tạm chặn âm thanh cho đến khi người dùng tương tác:', err);
-            }
-        }
-
-        function toggleAudioSystem() {
-            isAudioEnabled = !isAudioEnabled;
-            const iconSlot = document.getElementById('audio-icon-slot');
-            const label = document.getElementById('audio-label');
-            const btn = document.getElementById('audio-toggle-btn');
-
-            if (isAudioEnabled) {
-                isCurrentAlarmMuted = false;
+<!-- ... existing code ... -->
                 iconSlot.innerHTML = ICON_VOL_ON;
                 label.textContent = 'Âm thanh: BẬT';
                 btn.classList.remove('text-slate-400');
                 btn.classList.add('text-amber-400');
+                if (window.lucide) lucide.createIcons();
                 showToast('Đã bật âm thanh thông báo hiện diện.');
                 if (currentOccupied) playPresenceChime();
             } else {
@@ -420,378 +106,55 @@
                 label.textContent = 'Âm thanh: TẮT';
                 btn.classList.remove('text-amber-400');
                 btn.classList.add('text-slate-400');
+                if (window.lucide) lucide.createIcons();
                 showToast('Đã tắt âm thanh thông báo.');
             }
         }
-
-        function muteCurrentNotification() {
-            isCurrentAlarmMuted = true;
-            showToast('Đã tắt âm báo cho lần phát hiện hiện tại.');
-        }
-
-        // ---------- 2. Phân tích dữ liệu linh hoạt từ Firebase ----------
-        function parseBooleanPayload(data) {
-            if (data === null || data === undefined) return false;
-            if (typeof data === 'boolean') return data;
-            if (typeof data === 'number') return data === 1;
-            if (typeof data === 'string') {
-                const cleaned = data.trim().toLowerCase();
-                return cleaned === 'true' || cleaned === '1';
-            }
+<!-- ... existing code ... -->
             if (typeof data === 'object') {
+                if ('triz' in data) return parseBooleanPayload(data.triz);
                 if ('tt' in data) return parseBooleanPayload(data.tt);
                 if ('occupied' in data) return parseBooleanPayload(data.occupied);
                 if ('presence' in data) return parseBooleanPayload(data.presence);
-                if ('status' in data) return parseBooleanPayload(data.status);
-                if ('value' in data) return parseBooleanPayload(data.value);
-                const values = Object.values(data);
-                if (values.length > 0) return parseBooleanPayload(values[0]);
-            }
-            return false;
-        }
-
-        // ---------- 3. Fetch dữ liệu thời gian thực từ Firebase ----------
-        async function fetchPresenceData(isManual = false) {
-            if (isTestMode && !isManual) return;
-            if (isRequestPending) return;
-            isRequestPending = true;
-
-            const spinner = document.getElementById('refresh-spinner');
-            if (isManual && spinner) spinner.classList.add('animate-spin');
-
-            const t0 = performance.now();
-            try {
-                const res = await fetch(FIREBASE_ENDPOINT, {
-                    method: 'GET',
-                    cache: 'no-store'
-                });
-                if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
-
-                const payload = await res.json();
-                const latency = Math.round(performance.now() - t0);
-
-                document.getElementById('network-latency').textContent = `${latency} ms`;
-                document.getElementById('raw-json-badge').textContent = JSON.stringify(payload);
-                document.getElementById('last-sync-time').textContent = new Date().toLocaleTimeString('vi-VN');
-                document.getElementById('error-banner').classList.add('hidden');
-                updateConnectionBadge(true);
-
-                const isOccupied = parseBooleanPayload(payload);
-                applyPresenceState(isOccupied, false);
-            } catch (err) {
-                console.error('Lỗi fetch Firebase:', err);
-                updateConnectionBadge(false);
-                document.getElementById('network-latency').textContent = 'Lỗi';
-                document.getElementById('error-message').textContent = `Chi tiết: ${err.message}. Hệ thống đang tự động thử kết nối lại...`;
-                document.getElementById('error-banner').classList.remove('hidden');
-            } finally {
-                isRequestPending = false;
-                if (spinner) setTimeout(() => spinner.classList.remove('animate-spin'), 300);
-            }
-        }
-
-        // ---------- 4. Cập nhật giao diện theo 2 trạng thái chính ----------
-        function applyPresenceState(isOccupied, isSimulated = false) {
-            if (currentOccupied === isOccupied) return;
-
-            const isFirstSync = (currentOccupied === null);
-            currentOccupied = isOccupied;
-            stateChangedAt = Date.now();
-            zones[0].occupied = isOccupied;
-
-            const card = document.getElementById('hero-status-card');
-            const banner = document.getElementById('presence-alert-banner');
-            const pingRing = document.getElementById('hero-ping-ring');
-            const pingDot = document.getElementById('hero-ping-dot');
-            const radar1 = document.getElementById('radar-pulse-1');
-            const radar2 = document.getElementById('radar-pulse-2');
-            const iconCircle = document.getElementById('hero-icon-circle');
-            const pill = document.getElementById('hero-state-pill');
-            const title = document.getElementById('hero-status-title');
-            const desc = document.getElementById('hero-status-desc');
-            const timerDot = document.getElementById('timer-icon-dot');
-            const timerCaption = document.getElementById('timer-caption');
-
-            if (isOccupied) {
-                // TRẠNG THÁI 1: CÓ NGƯỜI (true)
-                isCurrentAlarmMuted = false;
-                if (!isFirstSync) playPresenceChime();
-
-                banner.classList.remove('hidden');
-                radar1.classList.remove('hidden');
-                radar2.classList.remove('hidden');
-
-                card.className = 'rounded-3xl bg-gradient-to-br from-amber-950/35 via-slate-900 to-emerald-950/30 border-2 border-amber-400/70 animate-glow-amber overflow-hidden transition-all duration-500';
-                iconCircle.className = 'relative z-10 w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-gradient-to-br from-amber-400 to-emerald-500 text-slate-950 flex items-center justify-center shadow-xl shadow-amber-500/30 transition-all duration-500';
-                iconCircle.innerHTML = ICON_PERSON;
-
-                pill.className = 'absolute -bottom-2 z-20 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 shadow-lg';
-                pill.textContent = 'ĐANG HIỆN DIỆN';
-
-                title.className = 'text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-amber-400 leading-tight';
-                title.textContent = 'CÓ NGƯỜI';
-
-                desc.className = 'text-sm sm:text-base text-emerald-100/90 max-w-xl leading-relaxed';
-                desc.textContent = 'Cảm biến ESP32 đang phát hiện sự hiện diện của con người trong Khu vực #01. Bộ đếm thời gian lưu trú đang chạy trực tiếp.';
-
-                pingRing.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-90';
-                pingDot.className = 'relative inline-flex rounded-full h-3.5 w-3.5 bg-amber-400';
-
-                timerDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
-                timerCaption.textContent = 'Thời gian có người:';
-            } else {
-                // TRẠNG THÁI 2: KHÔNG CÓ NGƯỜI (false)
-                banner.classList.add('hidden');
-                radar1.classList.add('hidden');
-                radar2.classList.add('hidden');
-
-                card.className = 'rounded-3xl bg-slate-900 border-2 border-slate-700/80 shadow-2xl overflow-hidden transition-all duration-500';
-                iconCircle.className = 'relative z-10 w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-slate-800 text-sky-400 border border-sky-500/30 flex items-center justify-center shadow-inner transition-all duration-500';
-                iconCircle.innerHTML = ICON_EMPTY;
-
-                pill.className = 'absolute -bottom-2 z-20 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-slate-700 text-sky-300 border border-sky-500/30 shadow-lg';
-                pill.textContent = 'CHẾ ĐỘ CHỜ';
-
-                title.className = 'text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-sky-300 leading-tight';
-                title.textContent = 'KHÔNG CÓ NGƯỜI';
-
-                desc.className = 'text-sm sm:text-base text-slate-400 max-w-xl leading-relaxed';
-                desc.textContent = 'Khu vực #01 hiện đang trống và ở trạng thái giám sát chờ. Hệ thống sẽ thông báo ngay khi phát hiện chuyển động.';
-
-                pingRing.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-60';
-                pingDot.className = 'relative inline-flex rounded-full h-3.5 w-3.5 bg-sky-500';
-
+<!-- ... existing code ... -->
                 timerDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-500';
                 timerCaption.textContent = 'Thời gian khu vực trống:';
             }
 
+            if (window.lucide) lucide.createIcons();
             appendActivityLog(isOccupied, isFirstSync, isSimulated);
             renderZones();
         }
-
-        // ---------- 5. Render lưới 6 khu vực (cho phép click #02-#06 để mô phỏng) ----------
-        function renderZones() {
-            const grid = document.getElementById('zones-grid');
-            grid.innerHTML = '';
-
-            let occupiedCount = 0;
-            let emptyCount = 0;
-
-            zones.forEach((z, index) => {
-                if (z.occupied) occupiedCount++;
-                else emptyCount++;
-
-                const card = document.createElement('button');
-                card.type = 'button';
-                card.className = z.occupied
-                    ? 'text-left p-4 rounded-2xl bg-amber-500/10 border border-amber-400/50 hover:border-amber-300 shadow-md shadow-amber-500/10 transition-all flex flex-col justify-between gap-3'
-                    : 'text-left p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-sky-500/40 transition-all flex flex-col justify-between gap-3';
-
-                if (!z.live) {
-                    card.onclick = () => toggleSimulatedZone(index);
-                    card.title = 'Nhấn để đổi trạng thái mô phỏng';
-                } else {
-                    card.classList.add('cursor-default');
-                    card.title = 'Đồng bộ trực tiếp từ ESP32 Firebase';
-                }
-
-                card.innerHTML = `
-                    <div class="w-full flex items-start justify-between gap-2">
-                        <div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-sm font-extrabold text-white">Khu vực ${z.code}</span>
-                                ${z.live
-                                    ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">LIVE</span>'
-                                    : '<span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-400 border border-slate-700">MÔ PHỎNG</span>'}
-                            </div>
-                            <p class="text-xs font-medium text-slate-300 mt-1">${z.name}</p>
-                            <p class="text-[11px] text-slate-500 mt-0.5">${z.sensor}</p>
-                        </div>
+<!-- ... existing code ... -->
                         <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${z.occupied ? 'bg-amber-400/20 text-amber-400' : 'bg-slate-800 text-sky-400'}">
                             ${z.occupied
-                                ? '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
-                                : '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>'}
+                                ? '<i data-lucide="user" class="w-4 h-4"></i>'
+                                : '<i data-lucide="shield-check" class="w-4 h-4"></i>'}
                         </span>
                     </div>
-                    <div class="w-full pt-2.5 border-t border-slate-800/80 flex items-center justify-between">
-                        <span class="inline-flex items-center gap-1.5 text-xs font-bold ${z.occupied ? 'text-amber-400' : 'text-sky-400'}">
-                            <span class="w-2 h-2 rounded-full ${z.occupied ? 'bg-amber-400 animate-pulse' : 'bg-sky-500/70'}"></span>
-                            ${z.occupied ? 'Có người' : 'Không có người'}
-                        </span>
-                        <span class="text-[10px] font-mono text-slate-500">${z.id}</span>
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
-
+<!-- ... existing code ... -->
             document.getElementById('kpi-occupied-count').textContent = occupiedCount;
             document.getElementById('kpi-empty-count').textContent = emptyCount;
+            if (window.lucide) lucide.createIcons();
         }
-
-        function toggleSimulatedZone(index) {
-            const zone = zones[index];
-            zone.occupied = !zone.occupied;
-            renderZones();
-            appendCustomLog(zone.code, zone.occupied);
-        }
-
-        // ---------- 6. Nhật ký phát hiện ----------
-        function appendActivityLog(isOccupied, isInitial = false, isSimulated = false) {
-            const container = document.getElementById('activity-log-container');
-            const emptyState = document.getElementById('log-empty-state');
-            if (emptyState) emptyState.remove();
-
-            totalLogEntries++;
-            document.getElementById('log-count').textContent = totalLogEntries;
-
-            const timeStr = new Date().toLocaleTimeString('vi-VN');
-            const row = document.createElement('div');
-            row.className = `p-3 rounded-xl border ${isOccupied ? 'bg-amber-500/10 border-amber-500/30' : 'bg-slate-950/80 border-slate-800'} flex items-center justify-between gap-3`;
-
-            const note = isInitial
-                ? 'Đồng bộ trạng thái ban đầu từ ESP32'
-                : (isOccupied ? 'Phát hiện người đi vào khu vực' : 'Khu vực đã trở về trạng thái trống');
-            const modeTag = isSimulated ? ' [Kiểm thử]' : '';
-
-            row.innerHTML = `
-                <div class="space-y-1">
-                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-bold ${isOccupied ? 'bg-amber-400/20 text-amber-300' : 'bg-sky-500/15 text-sky-300'}">
-                        ${isOccupied ? 'CÓ NGƯỜI (true)' : 'KHÔNG CÓ NGƯỜI (false)'}
-                    </span>
-                    <p class="text-xs text-slate-400">Khu vực #01 • ${note}${modeTag}</p>
-                </div>
-                <span class="text-xs font-mono font-semibold text-slate-400 shrink-0">${timeStr}</span>
-            `;
-            container.insertBefore(row, container.firstChild);
-        }
-
-        function appendCustomLog(zoneCode, isOccupied) {
-            const container = document.getElementById('activity-log-container');
-            const emptyState = document.getElementById('log-empty-state');
-            if (emptyState) emptyState.remove();
-
-            totalLogEntries++;
-            document.getElementById('log-count').textContent = totalLogEntries;
-
-            const timeStr = new Date().toLocaleTimeString('vi-VN');
-            const row = document.createElement('div');
-            row.className = 'p-3 rounded-xl border bg-slate-950/60 border-slate-800 flex items-center justify-between gap-3';
-            row.innerHTML = `
-                <div class="space-y-1">
-                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-bold ${isOccupied ? 'bg-amber-400/15 text-amber-300' : 'bg-slate-800 text-sky-300'}">
-                        ${isOccupied ? 'CÓ NGƯỜI' : 'KHÔNG CÓ NGƯỜI'}
-                    </span>
-                    <p class="text-xs text-slate-400">Khu vực ${zoneCode} • Chuyển trạng thái mô phỏng</p>
-                </div>
-                <span class="text-xs font-mono font-semibold text-slate-500 shrink-0">${timeStr}</span>
-            `;
-            container.insertBefore(row, container.firstChild);
-        }
-
-        function clearActivityLog() {
-            totalLogEntries = 0;
-            document.getElementById('log-count').textContent = '0';
+<!-- ... existing code ... -->
             document.getElementById('activity-log-container').innerHTML = `
                 <div id="log-empty-state" class="h-full flex flex-col items-center justify-center text-center text-slate-500 p-6">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9 mb-2 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <i data-lucide="file-text" class="w-9 h-9 mb-2 opacity-50"></i>
                     <p class="text-sm font-medium text-slate-400">Đã xóa nhật ký phát hiện</p>
                     <p class="text-xs mt-1">Biến động mới sẽ hiển thị ngay tại đây.</p>
                 </div>
             `;
+            if (window.lucide) lucide.createIcons();
         }
-
-        // ---------- 7. Chế độ Kiểm thử (Test Mode) ----------
-        function toggleTestMode() {
-            isTestMode = !isTestMode;
-            const panel = document.getElementById('test-mode-panel');
-            const btn = document.getElementById('test-mode-btn');
-
-            if (isTestMode) {
-                panel.classList.remove('hidden');
-                btn.classList.add('bg-sky-600', 'text-white', 'border-sky-400');
-                btn.classList.remove('bg-slate-800', 'text-sky-400');
-                showToast('Đã bật Chế độ Kiểm thử cục bộ.');
-            } else {
-                panel.classList.add('hidden');
-                btn.classList.remove('bg-sky-600', 'text-white', 'border-sky-400');
-                btn.classList.add('bg-slate-800', 'text-sky-400');
-                showToast('Đã thoát Kiểm thử — Quay lại đồng bộ Firebase trực tiếp.');
-                fetchPresenceData(true);
-            }
-        }
-
-        function simulatePresence(val) {
-            if (!isTestMode) return;
-            document.getElementById('raw-json-badge').textContent = `${val} (TEST)`;
-            document.getElementById('last-sync-time').textContent = new Date().toLocaleTimeString('vi-VN');
-            applyPresenceState(val, true);
-        }
-
-        // ---------- 8. Tiện ích ----------
-        function updateConnectionBadge(isOnline) {
-            const badge = document.getElementById('connection-badge');
-            const dot = document.getElementById('connection-dot');
-            const text = document.getElementById('connection-text');
-
-            if (isOnline) {
-                badge.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-950/80 text-emerald-400 border border-emerald-700/70';
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-                text.textContent = 'Trực tuyến';
-            } else {
-                badge.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-red-950/80 text-red-400 border border-red-700/70';
-                dot.className = 'w-2 h-2 rounded-full bg-red-500';
-                text.textContent = 'Mất kết nối';
-            }
-        }
-
-        let toastTimer;
-        function showToast(msg) {
-            const box = document.getElementById('toast-box');
-            document.getElementById('toast-message').textContent = msg;
-            box.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                box.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
-            }, 3200);
-        }
-
-        function startTimers() {
-            setInterval(() => {
-                document.getElementById('live-clock').textContent = new Date().toLocaleTimeString('vi-VN');
-                if (currentOccupied !== null) {
-                    const elapsedSec = Math.floor((Date.now() - stateChangedAt) / 1000);
-                    const h = String(Math.floor(elapsedSec / 3600)).padStart(2, '0');
-                    const m = String(Math.floor((elapsedSec % 3600) / 60)).padStart(2, '0');
-                    const s = String(elapsedSec % 60).padStart(2, '0');
-                    document.getElementById('occupancy-timer').textContent = `${h}:${m}:${s}`;
-                }
-            }, 1000);
-        }
-
-        function startAutoSync() {
-            if (syncTimerId) clearInterval(syncTimerId);
-            syncTimerId = setInterval(() => fetchPresenceData(false), SYNC_INTERVAL_MS);
-        }
-
-        document.getElementById('auto-sync-toggle').addEventListener('change', (e) => {
-            if (e.target.checked) {
-                fetchPresenceData(true);
-                startAutoSync();
-                showToast('Đã bật tự động đồng bộ mỗi 1.5 giây.');
-            } else {
-                clearInterval(syncTimerId);
-                syncTimerId = null;
-                showToast('Đã tạm dừng tự động đồng bộ.');
-            }
-        });
-
+<!-- ... existing code ... -->
         // ---------- Khởi chạy ----------
         window.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) lucide.createIcons();
             renderZones();
             startTimers();
             fetchPresenceData(false);
             startAutoSync();
         });
     </script>
-</body>
-</html>
+<!-- ... existing code ... -->
